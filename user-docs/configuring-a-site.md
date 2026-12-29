@@ -143,6 +143,7 @@ sudo ./install.sh
 
 ## Troubleshooting ideas
 
+* A **Clock warning** beside a detector name shows how far its datalogger was ahead of or behind the PC at the last automatic check. It appears if the clocks still differ by at least one second after any adjustment and clears when a later check finds them less than one second apart.
 * Some odd problems occur if the logger is not set to UTC.  If you know that the clock on the PC is set correctly, you can force the logger to sync to the PC clock using `Device Configuration Utility` or by using the `View → System Information` dialog in RDM.
 * Data locations may need to exist and be writable by the RDM user
 * Sometimes we have seen a crash where the COM port has stayed locked, meaning that RDM is unable to access it after it is reopened.  Try rebooting the computer.
