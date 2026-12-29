@@ -1176,6 +1176,7 @@ class DataLoggerThread(DataThread):
         self._config = detector_config
         self._datalogger: typing.Optional[CR1000] = None
         self._last_stats_report_hour = None
+        self._clock_warning_offset = None
         self.status = {"link": "connecting", "serial": None}
         self.name = f"DataLoggerThread({detector_config.name})"
         self.detectorName = detector_config.name
@@ -1762,6 +1763,14 @@ class DataLoggerThread(DataThread):
 
         info["values"] = values
         title = self.detectorName + " Radon Detector"
+        offset = self._clock_warning_offset
+        if offset is not None:
+            direction = "ahead of" if offset > 0 else "behind"
+            title += (
+                ' <span style="background-color:#ffdd75; color:#222; font-size:large">'
+                f"&nbsp;Clock warning: logger {abs(offset):.1f} s {direction} PC "
+                "at last check&nbsp;</span>"
+            )
         html = status_as_html(title, info)
         return html
 
@@ -1929,6 +1938,13 @@ class DataLoggerThread(DataThread):
                 f"Synchronised datalogger clock with computer clock, time difference (datalogger minus computer): {clock_offset}, detector: {self.detectorName}",
                 detector_name=self.detectorName,
             )
+
+        # Use the final reading so a successful adjustment never flashes a warning.
+        self._clock_warning_offset = (
+            clock_offset
+            if abs(clock_offset) >= minimum_time_difference_seconds
+            else None
+        )
 
 
 class MockCR1000(object):
